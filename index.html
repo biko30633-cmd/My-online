@@ -1,0 +1,163 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Shop</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f5f6fa;
+  color: #222;
+}
+header {
+  background: #222b45;
+  color: white;
+  padding: 20px;
+  text-align: center;
+}
+header h1 { margin: 0 0 12px; }
+.cart {
+  background: #fff;
+  color: #222b45;
+  padding: 10px;
+  border-radius: 10px;
+  display: inline-block;
+}
+main { padding: 18px; }
+.products {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.product {
+  background: white;
+  border-radius: 14px;
+  padding: 12px;
+  text-align: center;
+  box-shadow: 0 2px 8px #0001;
+}
+.product img {
+  width: 100%;
+  height: 125px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.price {
+  font-weight: bold;
+  color: #176b50;
+}
+button {
+  background: #222b45;
+  color: white;
+  border: 0;
+  padding: 11px;
+  border-radius: 9px;
+  width: 100%;
+  cursor: pointer;
+}
+#cartItems { line-height: 1.8; }
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #777;
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>🛍️ MY SHOP</h1>
+  <p>Добро пожаловать в наш магазин!</p>
+  <div class="cart">
+    🛒 Корзина: <span id="count">0</span>
+  </div>
+</header>
+
+<main>
+  <h2>Наши товары</h2>
+  <div class="products" id="products"></div>
+
+  <h2>🛒 Моя корзина</h2>
+  <div id="cartItems">Корзина пустая</div>
+  <h3 id="total">Итого: 0 сом</h3>
+  <button onclick="order()">Оформить заказ</button>
+</main>
+
+<footer>© 2026 MY SHOP</footer>
+
+<script>
+const goods = [
+  {
+    name: "Футболка",
+    price: 800,
+    img: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=500"
+  },
+  {
+    name: "Кроссовки",
+    price: 2500,
+    img: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500"
+  },
+  {
+    name: "Рюкзак",
+    price: 1500,
+    img: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=500"
+  },
+  {
+    name: "Часы",
+    price: 1800,
+    img: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500"
+  }
+];
+
+let cart = [];
+
+function render() {
+  document.getElementById("products").innerHTML =
+    goods.map((p, i) => `
+      <div class="product">
+        <img src="${p.img}" alt="${p.name}">
+        <h3>${p.name}</h3>
+        <p class="price">${p.price} сом</p>
+        <button onclick="add(${i})">В корзину</button>
+      </div>
+    `).join("");
+
+  document.getElementById("count").textContent =
+    cart.reduce((s, p) => s + p.qty, 0);
+
+  document.getElementById("cartItems").innerHTML =
+    cart.length ? cart.map(p =>
+      `${p.name} × ${p.qty}`
+    ).join("<br>") : "Корзина пустая";
+
+  document.getElementById("total").textContent =
+    "Итого: " + cart.reduce((s,p) => s+p.price*p.qty,0) + " сом";
+}
+
+function add(i) {
+  const item = cart.find(p => p.name === goods[i].name);
+  if (item) item.qty++;
+  else cart.push({...goods[i], qty: 1});
+  render();
+}
+
+function order() {
+  if (!cart.length) {
+    alert("Сначала добавьте товар в корзину!");
+    return;
+  }
+  const message = cart.map(p =>
+    `${p.name} x ${p.qty}`
+  ).join("\n");
+  const total = cart.reduce((s,p) => s+p.price*p.qty,0);
+  alert("Ваш заказ:\n" + message +
+    "\nИтого: " + total + " сом\n\nЭто демонстрационный заказ.");
+}
+
+render();
+</script>
+</body>
+</html>
